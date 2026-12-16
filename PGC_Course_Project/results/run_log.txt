@@ -1,0 +1,225 @@
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=small V=10000 D=64 B=20000 indices=640000 pattern=random lens=uniform mode=sum
+CPU   median:     12.640 ms
+Naive median:      2.416 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.146 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 16.50x | warp vs CPU: 86.32x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=small V=10000 D=64 B=20000 indices=640000 pattern=random lens=uniform mode=mean
+CPU   median:     13.058 ms
+Naive median:      2.288 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.147 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 15.51x | warp vs CPU: 88.56x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=small V=10000 D=64 B=20000 indices=639560 pattern=random lens=variable mode=sum
+CPU   median:     13.562 ms
+Naive median:      2.276 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.152 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 15.02x | warp vs CPU: 89.49x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=small V=10000 D=64 B=20000 indices=639560 pattern=random lens=variable mode=mean
+CPU   median:     14.110 ms
+Naive median:      2.275 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.152 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 14.94x | warp vs CPU: 92.67x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=small V=10000 D=64 B=20000 indices=640000 pattern=local lens=uniform mode=sum
+CPU   median:     13.675 ms
+Naive median:      2.291 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.141 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 16.21x | warp vs CPU: 96.78x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=small V=10000 D=64 B=20000 indices=640000 pattern=local lens=uniform mode=mean
+CPU   median:     13.356 ms
+Naive median:      2.324 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.142 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 16.33x | warp vs CPU: 93.83x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=small V=10000 D=64 B=20000 indices=639560 pattern=local lens=variable mode=sum
+CPU   median:     14.179 ms
+Naive median:      2.275 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.147 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 15.43x | warp vs CPU: 96.16x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=small V=10000 D=64 B=20000 indices=639560 pattern=local lens=variable mode=mean
+CPU   median:     14.624 ms
+Naive median:      2.275 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.148 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 15.32x | warp vs CPU: 98.49x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=medium V=100000 D=128 B=20000 indices=640000 pattern=random lens=uniform mode=sum
+CPU   median:     34.154 ms
+Naive median:     18.879 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.051 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 17.97x | warp vs CPU: 32.51x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=medium V=100000 D=128 B=20000 indices=640000 pattern=random lens=uniform mode=mean
+CPU   median:     34.524 ms
+Naive median:     18.866 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.050 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 17.96x | warp vs CPU: 32.86x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=medium V=100000 D=128 B=20000 indices=643520 pattern=random lens=variable mode=sum
+CPU   median:     38.834 ms
+Naive median:     20.089 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.061 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 18.94x | warp vs CPU: 36.61x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=medium V=100000 D=128 B=20000 indices=643520 pattern=random lens=variable mode=mean
+CPU   median:     38.983 ms
+Naive median:     20.074 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.063 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 18.89x | warp vs CPU: 36.68x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=medium V=100000 D=128 B=20000 indices=640000 pattern=local lens=uniform mode=sum
+CPU   median:     41.534 ms
+Naive median:     17.543 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.992 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 17.68x | warp vs CPU: 41.86x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=medium V=100000 D=128 B=20000 indices=640000 pattern=local lens=uniform mode=mean
+CPU   median:     43.059 ms
+Naive median:     17.546 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.992 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 17.68x | warp vs CPU: 43.40x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=medium V=100000 D=128 B=20000 indices=643520 pattern=local lens=variable mode=sum
+CPU   median:     43.950 ms
+Naive median:     18.462 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.984 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 18.76x | warp vs CPU: 44.66x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=medium V=100000 D=128 B=20000 indices=643520 pattern=local lens=variable mode=mean
+CPU   median:     44.769 ms
+Naive median:     18.448 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.985 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 18.73x | warp vs CPU: 45.46x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=large V=500000 D=128 B=20000 indices=640000 pattern=random lens=uniform mode=sum
+CPU   median:     39.947 ms
+Naive median:     36.434 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.717 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.22x | warp vs CPU: 23.26x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=large V=500000 D=128 B=20000 indices=640000 pattern=random lens=uniform mode=mean
+CPU   median:     39.326 ms
+Naive median:     36.430 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.717 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.21x | warp vs CPU: 22.90x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=large V=500000 D=128 B=20000 indices=641702 pattern=random lens=variable mode=sum
+CPU   median:     43.603 ms
+Naive median:     39.141 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.728 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 22.64x | warp vs CPU: 25.23x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=large V=500000 D=128 B=20000 indices=641702 pattern=random lens=variable mode=mean
+CPU   median:     50.940 ms
+Naive median:     39.156 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.729 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 22.65x | warp vs CPU: 29.47x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=large V=500000 D=128 B=20000 indices=640000 pattern=local lens=uniform mode=sum
+CPU   median:     43.953 ms
+Naive median:     34.341 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.620 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.20x | warp vs CPU: 27.14x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=large V=500000 D=128 B=20000 indices=640000 pattern=local lens=uniform mode=mean
+CPU   median:     45.053 ms
+Naive median:     34.331 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.619 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.21x | warp vs CPU: 27.83x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=large V=500000 D=128 B=20000 indices=641702 pattern=local lens=variable mode=sum
+CPU   median:     48.228 ms
+Naive median:     36.520 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.603 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 22.79x | warp vs CPU: 30.09x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=large V=500000 D=128 B=20000 indices=641702 pattern=local lens=variable mode=mean
+CPU   median:     49.364 ms
+Naive median:     36.527 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.603 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 22.79x | warp vs CPU: 30.80x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=xlarge V=1000000 D=256 B=20000 indices=640000 pattern=random lens=uniform mode=sum
+CPU   median:     69.218 ms
+Naive median:     79.283 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      3.669 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.61x | warp vs CPU: 18.87x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=xlarge V=1000000 D=256 B=20000 indices=640000 pattern=random lens=uniform mode=mean
+CPU   median:     76.177 ms
+Naive median:     79.285 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      3.668 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.62x | warp vs CPU: 20.77x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=xlarge V=1000000 D=256 B=20000 indices=639749 pattern=random lens=variable mode=sum
+CPU   median:     80.656 ms
+Naive median:     85.695 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      3.678 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 23.30x | warp vs CPU: 21.93x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=xlarge V=1000000 D=256 B=20000 indices=639749 pattern=random lens=variable mode=mean
+CPU   median:     79.621 ms
+Naive median:     85.695 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      3.677 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 23.30x | warp vs CPU: 21.65x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=xlarge V=1000000 D=256 B=20000 indices=640000 pattern=local lens=uniform mode=sum
+CPU   median:     72.339 ms
+Naive median:     74.883 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      3.463 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.62x | warp vs CPU: 20.89x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=xlarge V=1000000 D=256 B=20000 indices=640000 pattern=local lens=uniform mode=mean
+CPU   median:     70.007 ms
+Naive median:     74.891 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      3.462 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.63x | warp vs CPU: 20.22x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=xlarge V=1000000 D=256 B=20000 indices=639749 pattern=local lens=variable mode=sum
+CPU   median:     76.561 ms
+Naive median:     80.351 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      3.409 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 23.57x | warp vs CPU: 22.46x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Config: tag=xlarge V=1000000 D=256 B=20000 indices=639749 pattern=local lens=variable mode=mean
+CPU   median:     76.429 ms
+Naive median:     80.346 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      3.412 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 23.55x | warp vs CPU: 22.40x
+Correctness: PASS
+All runs finished. Now run: python scripts\plot_results.py
