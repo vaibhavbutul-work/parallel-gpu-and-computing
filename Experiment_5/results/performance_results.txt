@@ -1,0 +1,69 @@
+================================================================================
+EXPERIMENT 5: NEURAL NETWORK LAYERS IN CUDA - PERFORMANCE RESULTS
+================================================================================
+
+Hardware Platform:
+- GPU: NVIDIA GeForce RTX 5060 Ti
+- Host Platform: Windows 11 (64-bit)
+- Compiler: NVIDIA CUDA Compiler (nvcc) with MSVC v143 (VS 2022)
+
+Network Configuration:
+- Batch Size (M):         256
+- Input Features (K):     128
+- Hidden Layer Size (N1): 64
+- Output Layer Size (N2): 10
+- Execution Repeats:      20 iterations (averaged)
+
+--------------------------------------------------------------------------------
+1. KERNEL UNIT TESTS VALIDATION
+--------------------------------------------------------------------------------
+Matrix multiplication + bias: PASSED
+ReLU activation:              PASSED
+Sigmoid activation:           PASSED
+All individual CUDA kernel unit tests passed successfully.
+
+--------------------------------------------------------------------------------
+2. PRIMARY EXPERIMENT BENCHMARK RUN (Official Manual Program)
+--------------------------------------------------------------------------------
+Execution Times:
+- Average CPU compute time:        0.744610 ms
+- Average GPU kernel-only time:    0.032840 ms
+- Average GPU end-to-end time:     0.135695 ms
+
+Speedup Calculations:
+- Kernel-only speedup:             22.673874x  (CPU time / GPU kernel time)
+- End-to-end speedup:              5.487380x   (CPU time / GPU end-to-end time)
+
+Numerical Accuracy & Validation:
+- Maximum absolute difference:     0.000000
+- Validation status:               CPU and GPU outputs MATCH (within tolerance)
+
+First 10 GPU Output Values:
+[0] 0.498196  [1] 0.503101  [2] 0.508006  [3] 0.512911  [4] 0.517814
+[5] 0.497729  [6] 0.502638  [7] 0.507548  [8] 0.512457  [9] 0.517364
+
+--------------------------------------------------------------------------------
+3. COMPARISON & OBSERVATION RUNS (Stability Evaluation)
+--------------------------------------------------------------------------------
+| Metric                            | Lab Run (Primary) | Trial Run (Alternate) | Manual Ref (RTX 4500 Ada) |
+|-----------------------------------|-------------------|-----------------------|---------------------------|
+| GPU Detected                      | RTX 5060 Ti       | RTX 5060 Ti           | RTX 4500 Ada Generation   |
+| CPU Average Compute Time (ms)     | 0.744610          | 0.679290              | 0.526860                  |
+| GPU Kernel-Only Time (ms)         | 0.032840          | 0.021120              | 0.026517                  |
+| GPU End-to-End Time (ms)          | 0.135695          | 0.027105              | 0.066010                  |
+| Kernel-Only Speedup               | 22.67x            | 32.16x                | 19.87x                    |
+| End-to-End Speedup                | 5.49x             | 25.06x                | 7.98x                     |
+| Max Absolute Output Difference    | 0.000000          | 0.000000              | 0.000000                  |
+| CPU vs GPU Verification           | MATCH             | MATCH                 | MATCH                     |
+
+--------------------------------------------------------------------------------
+Key Observations:
+1. Significant GPU Acceleration:
+   GPU kernel execution achieved a 22.67x speedup over CPU for the forward pass.
+2. Data Transfer Overhead:
+   End-to-end execution includes Host-to-Device (H2D) and Device-to-Host (D2H) 
+   PCIe transfers via cudaMemcpy, reducing end-to-end speedup to 5.49x.
+3. Numerical Correctness:
+   Maximum absolute difference between CPU and GPU results is 0.000000, 
+   confirming complete mathematical equivalence.
+================================================================================

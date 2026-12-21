@@ -1,0 +1,14 @@
+# Compiled executables and binary files
+*.exe
+*.obj
+*.o
+*.lib
+*.exp
+*.pdb
+*.ilk
+neural_network
+cuda_test.exe
+
+# Temporary files
+*.tmp
+*.log
