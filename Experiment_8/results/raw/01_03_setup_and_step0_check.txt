@@ -1,0 +1,49 @@
+Transcribed from screenshots 01, 02 and 03 (30 Nov 2026, Windows PowerShell 5.1)
+(nvidia-smi process list shortened: 15 Windows desktop processes, type C+G, GPU memory N/A)
+
+--- Screenshot 01 ---
+PS C:\WINDOWS\System32> python --version
+Python 3.13.17
+PS C:\WINDOWS\System32> python -m pip --version
+pip 26.2.2 from C:\Users\PowerX\AppData\Local\Programs\Python\Python313\Lib\site-packages\pip (python 3.13)
+PS C:\WINDOWS\System32> nvidia-smi
+Mon Nov 30 13:03:06 2026
+| NVIDIA-SMI 610.88                 KMD Version: 610.88        CUDA UMD Version: 13.3     |
+|   0  NVIDIA GeForce RTX 5060 Ti    WDDM |   00000000:01:00.0  On |                  N/A |
+|  0%   41C    P3             17W /  180W |     855MiB /  16311MiB |      0%      Default |
+
+--- Screenshot 02 ---
+    + FullyQualifiedErrorId : UnauthorizedAccess        (activating the venv was blocked first)
+PS C:\Users\PowerX\Documents\Experiment8> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+PS C:\Users\PowerX\Documents\Experiment8> .\.venv\Scripts\Activate.ps1
+(.venv) PS C:\Users\PowerX\Documents\Experiment8> python -c "import torch, torchvision, matplotlib; ..."
+PyTorch: 2.14.1+cu132
+Torchvision: 0.29.1+cu132
+Matplotlib: 3.11.2
+CUDA available: True
+GPU: NVIDIA GeForce RTX 5060 Ti
+GPU Memory: 15.93 GB
+(.venv) PS C:\Users\PowerX\Documents\Experiment8> python -c "import torch; print(torch.cuda.is_available()); print(torch.version.cuda)"
+True
+13.2
+(.venv) PS C:\Users\PowerX\Documents\Experiment8> dir
+    Directory: C:\Users\PowerX\Documents\Experiment8
+d-----   30-11-2026  12:30          .venv
+d-----   30-11-2026  12:36          data
+d-----   30-11-2026  12:37          __pycache__
+-a----   30-11-2026  12:50     313  amp_train.py
+-a----   30-11-2026  12:43     316  baseline.py
+-a----   30-11-2026  12:59    2344  compare.py
+-a----   30-11-2026  12:59     228  comparison.csv
+-a----   30-11-2026  12:59  120055  comparison.png
+-a----   30-11-2026  12:36    4594  lab_common.py
+-a----   30-11-2026  12:55     367  results.csv
+-a----   30-11-2026  12:34     337  step0_check.py
+
+--- Screenshot 03 ---
+(.venv) PS C:\Users\PowerX\Documents\Experiment8> @' ...step0_check.py... '@ | Set-Content -Encoding UTF8 step0_check.py
+(.venv) PS C:\Users\PowerX\Documents\Experiment8> python step0_check.py
+PyTorch version: 2.14.1+cu132
+CUDA available: True
+GPU: NVIDIA GeForce RTX 5060 Ti
+GPU memory: 15.93 GB

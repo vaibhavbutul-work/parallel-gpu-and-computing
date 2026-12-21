@@ -1,0 +1,30 @@
+Batch_size,Metric,Value,Unit
+32,AMP speed-up (FP32 epoch time / AMP epoch time),0.99,x
+32,AMP memory saving (1 - AMP / FP32 peak memory),72,%
+32,Final accuracy difference (AMP - FP32),-0.23,points
+32,Best epoch accuracy FP32,99.12,%
+32,Best epoch accuracy AMP,99.08,%
+32,Total time for 5 epochs FP32,63.02,s
+32,Total time for 5 epochs AMP,64.73,s
+64,AMP speed-up (FP32 epoch time / AMP epoch time),1.1,x
+64,AMP memory saving (1 - AMP / FP32 peak memory),43,%
+64,Final accuracy difference (AMP - FP32),-4.18,points
+64,Best epoch accuracy FP32,98.76,%
+64,Best epoch accuracy AMP,98.55,%
+64,Total time for 5 epochs FP32,60.69,s
+64,Total time for 5 epochs AMP,55.53,s
+128,AMP speed-up (FP32 epoch time / AMP epoch time),1.28,x
+128,AMP memory saving (1 - AMP / FP32 peak memory),46,%
+128,Final accuracy difference (AMP - FP32),-1.64,points
+128,Best epoch accuracy FP32,98.63,%
+128,Best epoch accuracy AMP,98.68,%
+128,Total time for 5 epochs FP32,72.36,s
+128,Total time for 5 epochs AMP,57.11,s
+256,AMP speed-up (FP32 epoch time / AMP epoch time),1.3,x
+256,AMP memory saving (1 - AMP / FP32 peak memory),61,%
+256,Final accuracy difference (AMP - FP32),1.62,points
+256,Best epoch accuracy FP32,98.22,%
+256,Best epoch accuracy AMP,98.4,%
+256,Total time for 5 epochs FP32,108.39,s
+256,Total time for 5 epochs AMP,84.26,s
+128 (first single run),Earlier FP32 run at batch 128 (avg epoch s / peak MB / final acc),15.22 / 2673 / 92.28,

@@ -1,0 +1,99 @@
+Transcribed from screenshots 07, 08, 09 and 11 (30 Nov 2026)
+
+--- Screenshot 07: lab_common.py written with Set-Content, then run once (MNIST download progress) ---
+(.venv) PS C:\Users\PowerX\Documents\Experiment8> python lab_common.py
+100.0%
+100.0%
+100.0%
+100.0%
+
+--- Top of screenshot 08: the end of an earlier single FP32 run at batch 128 (its command is not in the screenshots) ---
+{'mode': 'FP32', 'batch_size': 128, 'epochs': 5, 'avg_epoch_s': 15.22, 'total_s': 78.05, 'final_acc': 92.28, 'peak_mem_mb': 2673}
+
+--- Screenshot 08 ---
+(.venv) PS C:\Users\PowerX\Documents\Experiment8> python baseline.py
+
+Starting FP32 with batch size 32
+[FP32] batch=32 epoch 1/5 time=13.13s loss=0.105 test acc=98.36%
+[FP32] batch=32 epoch 2/5 time=12.46s loss=0.125 test acc=98.86%
+[FP32] batch=32 epoch 3/5 time=12.48s loss=0.004 test acc=98.96%
+[FP32] batch=32 epoch 4/5 time=12.47s loss=0.008 test acc=99.12%
+[FP32] batch=32 epoch 5/5 time=12.47s loss=0.008 test acc=98.34%
+Result: {'mode': 'FP32', 'batch_size': 32, 'epochs': 5, 'avg_epoch_s': 12.47, 'total_s': 63.02, 'final_acc': 98.34, 'peak_mem_mb': 2673}
+
+Starting FP32 with batch size 64
+[FP32] batch=64 epoch 1/5 time=12.33s loss=0.080 test acc=94.39%
+[FP32] batch=64 epoch 2/5 time=12.10s loss=0.097 test acc=98.72%
+[FP32] batch=64 epoch 3/5 time=12.10s loss=0.003 test acc=98.76%
+[FP32] batch=64 epoch 4/5 time=12.08s loss=0.005 test acc=98.44%
+[FP32] batch=64 epoch 5/5 time=12.08s loss=0.004 test acc=97.93%
+Result: {'mode': 'FP32', 'batch_size': 64, 'epochs': 5, 'avg_epoch_s': 12.09, 'total_s': 60.69, 'final_acc': 97.93, 'peak_mem_mb': 784}
+
+Starting FP32 with batch size 128
+[FP32] batch=128 epoch 1/5 time=14.89s loss=0.035 test acc=90.70%
+[FP32] batch=128 epoch 2/5 time=14.37s loss=0.031 test acc=96.79%
+[FP32] batch=128 epoch 3/5 time=14.36s loss=0.051 test acc=97.39%
+[FP32] batch=128 epoch 4/5 time=14.35s loss=0.022 test acc=98.63%
+[FP32] batch=128 epoch 5/5 time=14.38s loss=0.010 test acc=96.15%
+Result: {'mode': 'FP32', 'batch_size': 128, 'epochs': 5, 'avg_epoch_s': 14.37, 'total_s': 72.36, 'final_acc': 96.15, 'peak_mem_mb': 832}
+
+Starting FP32 with batch size 256
+[FP32] batch=256 epoch 1/5 time=22.13s loss=0.040 test acc=96.76%
+[FP32] batch=256 epoch 2/5 time=21.58s loss=0.040 test acc=96.13%
+[FP32] batch=256 epoch 3/5 time=21.57s loss=0.041 test acc=91.09%
+[FP32] batch=256 epoch 4/5 time=21.58s loss=0.023 test acc=98.22%
+[FP32] batch=256 epoch 5/5 time=21.54s loss=0.015 test acc=96.78%
+Result: {'mode': 'FP32', 'batch_size': 256, 'epochs': 5, 'avg_epoch_s': 21.57, 'total_s': 108.39, 'final_acc': 96.78, 'peak_mem_mb': 1381}
+
+All FP32 experiments completed!
+
+--- Screenshot 09 ---
+(.venv) PS C:\Users\PowerX\Documents\Experiment8> python amp_train.py
+
+Starting AMP with batch size 32
+[AMP] batch=32 epoch 1/5 time=14.36s loss=0.098 test acc=98.39%
+[AMP] batch=32 epoch 2/5 time=12.63s loss=0.171 test acc=98.80%
+[AMP] batch=32 epoch 3/5 time=12.66s loss=0.002 test acc=98.71%
+[AMP] batch=32 epoch 4/5 time=12.54s loss=0.005 test acc=99.08%
+[AMP] batch=32 epoch 5/5 time=12.55s loss=0.014 test acc=98.11%
+Result: {'mode': 'AMP', 'batch_size': 32, 'epochs': 5, 'avg_epoch_s': 12.59, 'total_s': 64.73, 'final_acc': 98.11, 'peak_mem_mb': 753}
+
+Starting AMP with batch size 64
+[AMP] batch=64 epoch 1/5 time=11.48s loss=0.080 test acc=93.41%
+[AMP] batch=64 epoch 2/5 time=10.99s loss=0.069 test acc=98.37%
+[AMP] batch=64 epoch 3/5 time=11.02s loss=0.006 test acc=98.26%
+[AMP] batch=64 epoch 4/5 time=11.02s loss=0.008 test acc=98.55%
+[AMP] batch=64 epoch 5/5 time=11.02s loss=0.007 test acc=93.75%
+Result: {'mode': 'AMP', 'batch_size': 64, 'epochs': 5, 'avg_epoch_s': 11.01, 'total_s': 55.53, 'final_acc': 93.75, 'peak_mem_mb': 449}
+
+Starting AMP with batch size 128
+[AMP] batch=128 epoch 1/5 time=12.17s loss=0.038 test acc=87.33%
+[AMP] batch=128 epoch 2/5 time=11.23s loss=0.026 test acc=95.83%
+[AMP] batch=128 epoch 3/5 time=11.23s loss=0.038 test acc=97.88%
+[AMP] batch=128 epoch 4/5 time=11.24s loss=0.019 test acc=98.68%
+[AMP] batch=128 epoch 5/5 time=11.24s loss=0.007 test acc=94.51%
+Result: {'mode': 'AMP', 'batch_size': 128, 'epochs': 5, 'avg_epoch_s': 11.24, 'total_s': 57.11, 'final_acc': 94.51, 'peak_mem_mb': 449}
+
+Starting AMP with batch size 256
+[AMP] batch=256 epoch 1/5 time=17.81s loss=0.046 test acc=96.81%
+[AMP] batch=256 epoch 2/5 time=16.60s loss=0.044 test acc=95.72%
+[AMP] batch=256 epoch 3/5 time=16.63s loss=0.038 test acc=94.87%
+[AMP] batch=256 epoch 4/5 time=16.61s loss=0.020 test acc=97.30%
+[AMP] batch=256 epoch 5/5 time=16.62s loss=0.024 test acc=98.40%
+Result: {'mode': 'AMP', 'batch_size': 256, 'epochs': 5, 'avg_epoch_s': 16.61, 'total_s': 84.26, 'final_acc': 98.4, 'peak_mem_mb': 539}
+
+All AMP experiments completed!
+
+--- Screenshot 11 ---
+(.venv) PS C:\Users\PowerX\Documents\Experiment8> python compare.py
+
+FINAL COMPARISON
+------------------------------------------------------------------------------------------
+Batch     FP32 Time      AMP Time       FP32 Acc       AMP Acc
+------------------------------------------------------------------------------------------
+32        12.47          12.59          98.34          98.11
+64        12.09          11.01          97.93          93.75
+128       14.37          11.24          96.15          94.51
+256       21.57          16.61          96.78          98.4
+
+Created comparison.csv and comparison.png

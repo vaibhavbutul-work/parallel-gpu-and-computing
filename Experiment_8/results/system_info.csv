@@ -1,0 +1,21 @@
+Item,Value,Source
+GPU,NVIDIA GeForce RTX 5060 Ti,nvidia-smi and step0_check.py (screenshots 01 and 03)
+GPU memory,16311 MiB (15.93 GB),nvidia-smi and step0_check.py (screenshots 01 and 03)
+Compute capability,12.0 (not printed in this lab; reported by the same GPU model in Experiment 6),Experiment 6 program output
+Tensor Cores available,Yes (compute capability 7.0 or higher),from the compute capability
+NVIDIA driver,610.88 (WDDM),nvidia-smi (screenshot 01)
+CUDA version reported by the driver,13.3,nvidia-smi (screenshot 01)
+Python,3.13.17,python --version (screenshot 01)
+pip,26.2.2,python -m pip --version (screenshot 01)
+Virtual environment,.venv (activated after Set-ExecutionPolicy -Scope Process Bypass),screenshot 02
+PyTorch,2.14.1+cu132,screenshots 02-03
+torch.version.cuda,13.2,screenshot 02
+torchvision,0.29.1+cu132,screenshots 02-03
+matplotlib,3.11.2,screenshots 02-03
+CUDA available,True,screenshots 02-03
+Dataset,MNIST (60000 training and 10000 test images of 28 x 28 pixels; 1 channel),lab_common.py (DATASET = "MNIST")
+Epochs per run,5 (epoch 1 is a warm-up and is left out of the average),lab_common.py
+Working folder,C:\Users\PowerX\Documents\Experiment8,screenshots 02-11
+Date,30 November 2026 (12:30 - 13:00),nvidia-smi time stamp and file times (screenshot 02)
+Shell,Windows PowerShell 5.1,screenshot 01
+CPU model,Not captured,-
