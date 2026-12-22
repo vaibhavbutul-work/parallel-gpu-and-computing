@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embedding-Bag Live</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;
+--line:rgba(11,11,11,.1);--cpu:#257de0;--naive:#f47230;--warp:#00b894;--track:#cce3fd;--good:#0aac23;--bad:#dc3c3d;--warn:#fbb315;
+--lo:#cce3fd;--hi:#0e3d7e}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;
+--axis:#474747;--line:rgba(255,255,255,.1);--cpu:#338ced;--naive:#e76624;--warp:#00a888;--track:#0e3d7e;--lo:#0e3d7e;--hi:#cce3fd}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1320px;margin:0 auto;padding:16px;display:grid;gap:12px;grid-template-columns:repeat(12,minmax(0,1fr))}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}h2{font-size:14px;margin:0}
+.sub{color:var(--ink2);font-size:12px;margin:2px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.full{grid-column:1/-1}.w8{grid-column:span 8}.w6{grid-column:span 6}.w4{grid-column:span 4}
+@media(max-width:900px){.w8,.w6,.w4{grid-column:1/-1}}
+label{font-size:12px;color:var(--ink2);display:block;margin-bottom:4px}
+textarea,select,button{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--axis);border-radius:6px;padding:7px 9px}
+textarea{width:100%;resize:vertical;min-height:58px}select{width:100%}
+button{cursor:pointer}button.go{background:#2370cd;border-color:#2370cd;color:#fff;font-weight:600;padding:7px 22px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--cpu);outline-offset:2px}
+.controls{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px;align-items:end}
+@media(max-width:900px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.controls input[type=range]{width:100%;margin:8px 0 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.row label{margin:0;display:flex;gap:6px;align-items:center;color:var(--ink);font-size:14px}
+.chip{font-size:12px;padding:3px 9px}
+#status{color:var(--ink2)}
+#msg{display:none;border-left:3px solid var(--warn);padding:6px 10px;margin-top:10px}#msg.err{border-color:var(--bad)}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stage .v{font-size:28px;font-weight:600;line-height:1.2}.stage .k{display:flex;align-items:center;gap:7px;color:var(--ink2);font-size:13px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.stage.wait .v{opacity:.35}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);flex-wrap:wrap}.legend span{display:flex;gap:6px;align-items:center}
+svg{display:block;width:100%}svg text{fill:var(--ink2);font-size:11px;font-family:inherit}svg text.ink{fill:var(--ink)}
+.bar{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;margin:14px 0}
+.bar .t{position:relative;height:22px;border-left:1px solid var(--axis)}
+.bar .f{height:100%;background:var(--warp);border-radius:0 4px 4px 0;width:0;transition:width .35s}
+.bar .n{position:absolute;top:0;line-height:22px;padding-left:7px;font-weight:600;transition:left .35s;left:0}
+.meter{margin:12px 0}.meter .h{display:flex;justify-content:space-between;font-size:13px}
+.meter .m{height:8px;border-radius:4px;background:var(--track);margin-top:5px;overflow:hidden}
+.meter .m i{display:block;height:100%;width:0;background:var(--cpu);border-radius:4px;transition:width .5s}
+#tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--axis);border-radius:6px;padding:7px 10px;font-size:12px;display:none;z-index:9}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}th{color:var(--ink2);font-weight:500}
+th:nth-child(2),td:nth-child(2){text-align:left}.scroll{overflow-x:auto}
+.cells{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px}.cells i{height:18px;border-radius:2px;background:var(--grid)}
+.verdict{font-size:22px;font-weight:600;margin-bottom:4px}
+.strip{position:relative;height:26px;background:var(--grid);border-radius:4px;margin:8px 0 4px}
+.strip i{position:absolute;top:3px;width:4px;height:20px;border-radius:2px;margin-left:-2px;transition:left .3s}
+.lanes{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px;margin:8px 0 4px}.lanes i{height:14px;border-radius:2px;background:var(--grid)}
+.tag{font-size:11px;border:1px solid var(--axis);border-radius:10px;padding:1px 8px;color:var(--ink2);white-space:nowrap}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Embedding-Bag Live</h1><div class="sub" style="margin:0">One bag of table rows is looked up and combined: CPU vs naive CUDA vs warp CUDA</div></div><div class="sub" style="margin:0" id="gpu"></div></header>
+
+<section class="card full">
+<label for="text">Your text (becomes bag 0; leave empty to use a bag from the dataset)</label>
+<textarea id="text" maxlength="2000">The history of parallel computing began with large scientific machines</textarea>
+<div class="row" style="margin-top:6px" id="examples"></div>
+<div class="controls">
+<div><label for="ds">Other bags come from</label><select id="ds"></select></div>
+<div><label for="size">Table size (rows × dimension)</label><select id="size"></select></div>
+<div><label for="mode">Combine by</label><select id="mode"><option value="mean">Mean</option><option value="sum">Sum</option></select></div>
+<div><label for="bags">Number of bags: <b id="bagsv" style="color:var(--ink)"></b></label><input type="range" id="bags" min="0" max="7" value="5"></div>
+</div>
+<div class="row"><button class="go" id="run">Run</button><button id="stop" disabled>Stop</button>
+<label><input type="checkbox" id="cont" checked> Keep running (new bags every run)</label><span id="status" role="status">Ready</span></div>
+<div id="msg" role="alert"></div>
+</section>
+
+<section class="full stages">
+<div class="card stage wait" id="s-cpu"><div class="k"><i class="sw" style="background:var(--cpu)"></i>CPU, one thread</div><div class="v">–</div></div>
+<div class="card stage wait" id="s-naive"><div class="k"><i class="sw" style="background:var(--naive)"></i>CUDA naive, one thread per bag</div><div class="v">–</div></div>
+<div class="card stage wait" id="s-warp"><div class="k"><i class="sw" style="background:var(--warp)"></i>CUDA warp, 32 threads per bag</div><div class="v">–</div></div>
+</section>
+
+<section class="card w8"><div class="top"><h2>Time per run</h2><div class="legend"><span><i class="sw" style="background:var(--cpu)"></i>CPU</span><span><i class="sw" style="background:var(--naive)"></i>Naive</span><span><i class="sw" style="background:var(--warp)"></i>Warp</span></div></div>
+<div class="sub">Milliseconds, log scale, lower is faster. Last 60 runs. GPU times are kernel only.</div><svg id="chart" height="260" role="img" aria-label="Line graph of time per run"></svg></section>
+
+<section class="card w4"><h2>Warp speedup</h2><div class="sub">How many times faster the warp kernel is, latest run</div>
+<div class="bar"><span>vs naive</span><div class="t"><div class="f" id="b-n"></div><span class="n" id="n-n">–</span></div></div>
+<div class="bar"><span>vs CPU</span><div class="t"><div class="f" id="b-c"></div><span class="n" id="n-c">–</span></div></div>
+<h2 style="margin-top:22px">GPU now</h2><div class="sub" style="margin-bottom:0">Read once a second. Usage includes the warm-up before each measurement.</div>
+<div id="batt" class="sub" style="display:none;margin:8px 0 0;border-left:3px solid var(--warn);padding-left:8px;color:var(--ink)">On battery: plug in the charger. The GPU saves power on battery, which distorts the times.</div>
+<div class="meter"><div class="h"><span>Usage</span><b id="g-u">–</b></div><div class="m"><i id="m-u"></i></div></div>
+<div class="meter"><div class="h"><span>Memory</span><b id="g-m">–</b></div><div class="m"><i id="m-m"></i></div></div>
+<div class="meter"><div class="h"><span>Temperature</span><b id="g-t">–</b></div><div class="m"><i id="m-t"></i></div></div>
+</section>
+
+<section class="card w8"><div class="top"><h2>Lookup: bag 0</h2><span class="tag">Slowed-down illustration, real row numbers</span></div>
+<div class="sub" id="lsub">Press Run to see your input turn into table rows</div><svg id="look" height="330" role="img" aria-label="Input items connected to their table rows"></svg></section>
+
+<section class="card w4"><div class="top"><h2>Memory access</h2><span class="tag">Slowed-down illustration</span></div>
+<div class="sub">Left edge is row 0, right edge is the last row of the table</div>
+<b>Naive</b><div class="strip" id="st-n"></div><div class="sub" id="tx-n">8 threads work on 8 different bags</div>
+<b>Warp</b><div class="strip" id="st-w"></div><div class="lanes" id="lanes"></div><div class="sub" id="tx-w">32 threads read 32 neighbouring floats of one row</div>
+</section>
+
+<section class="card w6"><h2>Result check</h2><div class="sub">Both GPU answers are compared with the CPU answer (limit 1e-4)</div>
+<div class="verdict" id="verdict">–</div><div id="errs" class="sub"></div><div id="bagstats" class="sub"></div></section>
+
+<section class="card w6"><h2>Output vector of bag 0</h2><div class="sub" id="osub">Real values from the warp kernel; darker or lighter shows larger values</div><div class="cells" id="cells"></div></section>
+
+<section class="card full"><h2>Run history</h2><div class="sub">Latest 10 runs, the same numbers as the graph</div><div class="scroll"><table><thead><tr><th>Run</th><th>Dataset</th><th>Table</th><th>Mode</th><th>Bags</th><th>CPU ms</th><th>Naive ms</th><th>Warp ms</th><th>vs naive</th><th>vs CPU</th><th>Check</th></tr></thead><tbody id="hist"></tbody></table></div></section>
+</main>
+<div id="tip"></div>
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const BAGS=[1,10,100,1000,5000,20000,50000,100000];
+const NAMES={synthetic:'Synthetic (random rows)',text:'Wikipedia text (sentences)',criteo:'Criteo ads (26 per bag)'};
+const SER=[['cpu','CPU'],['naive','Naive'],['warp','Warp']];
+const fmt=n=>Number(n).toLocaleString('en-US');
+const ms=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v.toFixed(3);
+const x1=v=>(v>=10?v.toFixed(1):v.toFixed(2))+'x';
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let hist=[],cur=null,running=false,look=null;
+function el(tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+
+// ---------- controls ----------
+['Dogs and cats are popular pets around the world','The river flows through the old city into the sea','Water is made of hydrogen and oxygen'].forEach(t=>{
+ const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=()=>{$('text').value=t;changed()};$('examples').append(b)});
+const cfg=()=>{const[V,D]=$('size').value.split('x').map(Number);return{text:$('text').value,dataset:$('ds').value,V,D,mode:$('mode').value,B:BAGS[$('bags').value],continuous:$('cont').checked}};
+async function post(url,body){try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+ if(!r.ok)note((await r.json()).error,true);return r.ok}catch{note('The dashboard server is not running.',true);return false}}
+function note(t,err){$('msg').style.display=t?'block':'none';$('msg').textContent=t||'';$('msg').className=err?'err':''}
+function setRunning(v){running=v;$('stop').disabled=!v;$('run').textContent=v&&$('cont').checked?'Apply':'Run'}
+let deb;function changed(){$('bagsv').textContent=fmt(BAGS[$('bags').value]);clearTimeout(deb);if(running)deb=setTimeout(()=>running&&post('/api/run',cfg()),350)}
+['ds','size','mode','bags','cont'].forEach(i=>$(i).addEventListener('input',changed));$('text').addEventListener('input',changed);
+$('run').onclick=async()=>{clearTimeout(deb);note('');if(await post('/api/run',cfg())){setRunning(true);$('status').textContent='Starting…'}};
+$('stop').onclick=()=>{clearTimeout(deb);post('/api/stop');$('status').textContent='Stopping…'};
+
+// ---------- time graph ----------
+function draw(){const s=$('chart'),W=s.clientWidth||700,H=260,L=48,R=64,T=8,B=30;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.replaceChildren();
+ const d=hist.slice(-60);let lo=.1,hi=100;
+ if(d.length){const all=d.flatMap(r=>[r.cpu,r.naive,r.warp]).filter(v=>v>0);lo=10**Math.floor(Math.log10(Math.min(...all)));hi=10**Math.ceil(Math.log10(Math.max(...all)));if(lo===hi)hi*=10}
+ const y=v=>T+(H-T-B)*(1-(Math.log10(Math.max(v,lo))-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo)));
+ const x=i=>L+(W-L-R)*(d.length>1?i/(d.length-1):.5);
+ for(let e=Math.round(Math.log10(lo));e<=Math.round(Math.log10(hi));e++){const v=10**e;s.append(el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--grid)'}),el('text',{x:L-8,y:y(v)+4,'text-anchor':'end'},e<0?v.toFixed(-e):fmt(v)))}
+ s.append(el('text',{x:(L+W-R)/2,y:H-4,'text-anchor':'middle'},d.length?`Run ${d[0].run} to ${d[d.length-1].run}`:'No runs yet'));
+ if(!d.length)return;
+ const ends=[];
+ for(const[k,name]of SER){s.append(el('polyline',{points:d.map((r,i)=>x(i)+','+y(r[k])).join(' '),fill:'none',stroke:`var(--${k})`,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));
+  const last=d[d.length-1];s.append(el('circle',{cx:x(d.length-1),cy:y(last[k]),r:4.5,fill:`var(--${k})`,stroke:'var(--surface)','stroke-width':2}));ends.push([y(last[k]),name])}
+ ends.sort((a,b)=>a[0]-b[0]);if(ends.every((e,i)=>!i||e[0]-ends[i-1][0]>13))ends.forEach(e=>s.append(el('text',{x:x(d.length-1)+10,y:e[0]+4,class:'ink'},e[1])));
+ const cross=el('line',{y1:T,y2:H-B,stroke:'var(--axis)',visibility:'hidden'});s.append(cross);
+ s.onmousemove=ev=>{const px=ev.clientX-s.getBoundingClientRect().left;const i=Math.max(0,Math.min(d.length-1,Math.round((px-L)/(W-L-R)*(d.length-1))));const r=d[d.length>1?i:0];
+  cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('visibility','visible');
+  $('tip').replaceChildren(...[`Run ${r.run}, ${fmt(r.cfg.B)} bags`,...SER.map(([k,n])=>`${n}: ${ms(r[k])} ms`)].map((t,j)=>{const q=document.createElement(j?'div':'b');q.textContent=t;return q}));
+  $('tip').style.display='block';const w=$('tip').offsetWidth;$('tip').style.left=Math.min(ev.clientX+14,innerWidth-w-8)+'px';$('tip').style.top=ev.clientY+14+'px'};
+ s.onmouseleave=()=>{$('tip').style.display='none';cross.setAttribute('visibility','hidden')}}
+addEventListener('resize',()=>{draw();if(look)drawLook(look,1)});
+
+// ---------- lookup animation ----------
+const SHOW=10;
+function drawLook(L,p){const s=$('look'),W=s.clientWidth||700,H=330;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.replaceChildren();
+ const n=Math.min(L.items.length,SHOW),tx=W*.56,tw=W*.16,top=22,th=H-60,rx=W*.84;
+ s.append(el('text',{x:0,y:12},'Input'),el('text',{x:W*.25,y:12},'Row number'),el('text',{x:tx,y:12},`Table, ${fmt(L.V)} rows`),el('text',{x:rx,y:12},'Combined'));
+ s.append(el('rect',{x:tx,y:top,width:tw,height:th,rx:4,fill:'var(--grid)'}));
+ const done=p*(n+1);
+ for(let i=0;i<n;i++){const y=top+14+i*28,ry=top+3+(th-6)*L.items[i][1]/L.V,on=done>i;
+  s.append(el('text',{x:0,y:y+4,class:'ink',opacity:on?1:.35},L.items[i][0].length>24?L.items[i][0].slice(0,23)+'…':L.items[i][0]),el('text',{x:W*.25,y:y+4,opacity:on?1:.35},'#'+fmt(L.items[i][1])));
+  if(on){const act=done<i+1;s.append(el('path',{d:`M${W*.41} ${y} C${W*.49} ${y} ${W*.49} ${ry} ${tx} ${ry}`,fill:'none',stroke:'var(--warp)','stroke-width':act?2:1,opacity:act?1:.5}),
+   el('rect',{x:tx,y:ry-1.5,width:tw,height:3,fill:'var(--warp)'}),el('path',{d:`M${tx+tw} ${ry} L${rx} ${top+th/2}`,stroke:'var(--warp)','stroke-width':1,opacity:act?1:.3}))}}
+ if(L.total>n)s.append(el('text',{x:0,y:H-20},`+ ${fmt(L.total-n)} more in this bag`));
+ s.append(el('rect',{x:rx,y:top+th/2-18,width:W-rx-2,height:36,rx:4,fill:done>=n?'var(--warp)':'var(--grid)'}),el('text',{x:rx,y:top+th/2+36,class:'ink'},L.mode==='mean'?'Mean of rows':'Sum of rows'))}
+let animating=false,next=null,lastKey='';
+function animate(L){const key=JSON.stringify(L.items)+L.V+L.mode;if(key===lastKey)return;if(animating){next=L;return}lastKey=key;look=L;
+ $('lsub').textContent=(L.typed?'Your text: words first, then neighbouring word pairs.':`Bag 0 from ${NAMES[L.ds]}.`)+` ${fmt(L.total)} rows out of ${fmt(L.V)}.`;
+ if(still)return drawLook(L,1);
+ animating=true;const t0=performance.now(),dur=500*(Math.min(L.items.length,SHOW)+1);
+ (function f(t){const p=Math.min(1,Math.max(0,(t-t0)/dur));drawLook(L,p);if(p<1)requestAnimationFrame(f);else{animating=false;if(next){const q=next;next=null;setTimeout(()=>animate(q),700)}}})(t0)}
+
+// ---------- memory access ----------
+for(let i=0;i<32;i++)$('lanes').append(document.createElement('i'));
+let rows=null,mV=1,step=0;
+setInterval(()=>{if(!rows)return;step++;const live=rows.filter(r=>r.length),now=live.map(r=>r[step%r.length]);
+ const n=$('st-n');while(n.children.length<now.length)n.append(document.createElement('i'));while(n.children.length>now.length)n.lastChild.remove();
+ now.forEach((r,i)=>{n.children[i].style.left=100*r/mV+'%';n.children[i].style.background='var(--naive)'});
+ $('tx-n').textContent=now.length>1?`${now.length} neighbouring threads read ${new Set(now).size} different rows, scattered across the table`:'Only one bag, so only one thread has work';
+ const w=$('st-w');if(!w.firstChild)w.append(document.createElement('i'));if(live.length){const r=now[0];w.firstChild.style.left=100*r/mV+'%';w.firstChild.style.background='var(--warp)';
+  $('tx-w').textContent=`32 threads read 32 neighbouring floats of row #${fmt(r)} (128 bytes)`}
+ [...$('lanes').children].forEach(c=>c.style.background=live.length?'var(--warp)':'var(--grid)')},1100);
+
+// ---------- results ----------
+function stage(k,v){const e=$('s-'+k);e.classList.toggle('wait',v==null);if(v!=null)e.querySelector('.v').textContent=ms(v)+' ms'}
+function speed(vn,vc){const m=Math.max(vn,vc)*1.35;[['n',vn],['c',vc]].forEach(([k,v])=>{const w=100*v/m;$('b-'+k).style.width=w+'%';$('n-'+k).style.left=w+'%';$('n-'+k).textContent=x1(v)})}
+function output(a){const lo=Math.min(...a),hi=Math.max(...a);$('cells').replaceChildren(...a.map((v,i)=>{const c=document.createElement('i'),p=hi>lo?100*(v-lo)/(hi-lo):50;c.style.background=`color-mix(in oklab, var(--hi) ${p}%, var(--lo))`;c.title=`Dimension ${i}: ${v}`;return c}));
+ $('osub').textContent=`Real values from the warp kernel, ${a.length} dimensions, from ${lo.toFixed(3)} to ${hi.toFixed(3)}. Hover for each value.`}
+function history(){$('hist').replaceChildren(...hist.slice(-10).reverse().map(r=>{const t=document.createElement('tr');
+ [r.run,NAMES[r.cfg.dataset],`${r.cfg.V/1e6}M × ${r.cfg.D}`,r.cfg.mode,fmt(r.cfg.B),ms(r.cpu),ms(r.naive),ms(r.warp),x1(r.naive/r.warp),x1(r.cpu/r.warp),r.pass?'✓ PASS':'✕ FAIL'].forEach(v=>{const d=document.createElement('td');d.textContent=v;t.append(d)});return t}))}
+const on={
+ loading(e){setRunning(true);$('status').textContent=`Loading table: ${fmt(e.V)} × ${e.D} (${e.gb.toFixed(2)} GB)…`;SER.forEach(([k])=>stage(k,null))},
+ loaded(e){$('status').textContent=`Table loaded in ${e.sec.toFixed(1)} s`},
+ begin(e){cur=e;setRunning(true);$('status').textContent=`Run ${e.run}: CPU, then naive, then warp`;if(!e.cfg.continuous)SER.forEach(([k])=>stage(k,null))},
+ bags(e){if(!cur)return;rows=e.rows;mV=cur.cfg.V;const typed=cur.tokens.length>0;
+  $('bagstats').textContent=`${fmt(e.B)} bags, ${fmt(e.indices)} lookups, ${fmt(e.unique)} different rows, bag length ${fmt(e.min_len)} to ${fmt(e.max_len)}`;
+  const items=typed?cur.tokens:e.rows[0].map((r,i)=>['Item '+(i+1),r]);
+  animate({items,total:typed?cur.n_tokens:items.length,V:cur.cfg.V,mode:cur.cfg.mode,ds:cur.cfg.dataset,typed})},
+ stage(e){stage(e.name,e.ms)},
+ result(e){if(!cur)return;hist.push({run:cur.run,cfg:cur.cfg,cpu:e.cpu_ms,naive:e.naive_ms,warp:e.warp_ms,pass:e.pass});if(hist.length>500)hist.shift();
+  speed(e.naive_ms/e.warp_ms,e.cpu_ms/e.warp_ms);draw();history();output(e.output);
+  $('verdict').textContent=e.pass?'✓ PASS':'✕ FAIL';$('verdict').style.color=e.pass?'':'var(--bad)';
+  $('errs').textContent=`Largest relative error: naive ${e.err_naive.toExponential(2)}, warp ${e.err_warp.toExponential(2)}`},
+ gpu(e){$('batt').style.display=e.battery?'block':'none';const t=[['u',e.util,Math.round(e.util)+'%'],['m',100*e.used/e.total,`${(e.used/1024).toFixed(1)} of ${(e.total/1024).toFixed(1)} GiB`],['t',e.temp,Math.round(e.temp)+' °C']];
+  t.forEach(([k,p,s])=>{$('m-'+k).style.width=Math.min(100,p)+'%';$('g-'+k).textContent=s})},
+ idle(){setRunning(false);if(!$('status').textContent.startsWith('Err'))$('status').textContent=hist.length?`Stopped after ${hist.length} run(s)`:'Ready'},
+ notice(e){note(e.msg)},error(e){note(e.msg,true);SER.forEach(([k])=>stage(k,null))}};
+(async()=>{const i=await(await fetch('/api/info')).json();
+ for(const k of[...Object.keys(i.datasets),'synthetic'])$('ds').append(new Option(NAMES[k],k));
+ for(const[V,D]of i.sizes)$('size').append(new Option(`${V/1e6}M × ${D} (${(V*D*4/1e9).toFixed(2)} GB)`,V+'x'+D));
+ changed();draw();for(let k=0;k<32;k++)$('cells').append(document.createElement('i'));
+ const es=new EventSource('/api/events');es.onmessage=m=>{const e=JSON.parse(m.data);on[e.ev]&&on[e.ev](e)};
+ es.onerror=()=>{$('status').textContent='Connection lost, retrying…';setRunning(false)};es.onopen=()=>{if(!running)$('status').textContent='Ready'}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: synthetic | table 1.28 GB | 619932 distinct rows used
+Config: tag=10M_d32 V=10000000 D=32 B=20000 indices=640000 pattern=random lens=uniform mode=sum
+CPU   median:     22.840 ms
+Naive median:      9.981 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.478 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 20.88x | warp vs CPU: 47.79x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: synthetic | table 1.28 GB | 619932 distinct rows used
+Config: tag=10M_d32 V=10000000 D=32 B=20000 indices=640000 pattern=random lens=uniform mode=mean
+CPU   median:     22.943 ms
+Naive median:      9.978 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.474 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.06x | warp vs CPU: 48.42x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: synthetic | table 2.56 GB | 629918 distinct rows used
+Config: tag=20M_d32 V=20000000 D=32 B=20000 indices=640000 pattern=random lens=uniform mode=sum
+CPU   median:     22.140 ms
+Naive median:     10.007 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.478 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 20.93x | warp vs CPU: 46.31x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: synthetic | table 2.56 GB | 629918 distinct rows used
+Config: tag=20M_d32 V=20000000 D=32 B=20000 indices=640000 pattern=random lens=uniform mode=mean
+CPU   median:     22.242 ms
+Naive median:     10.009 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.481 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 20.81x | warp vs CPU: 46.25x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: synthetic | table 5.12 GB | 634935 distinct rows used
+Config: tag=40M_d32 V=40000000 D=32 B=20000 indices=640000 pattern=random lens=uniform mode=sum
+CPU   median:     24.475 ms
+Naive median:     10.050 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.482 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 20.84x | warp vs CPU: 50.76x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: synthetic | table 5.12 GB | 634935 distinct rows used
+Config: tag=40M_d32 V=40000000 D=32 B=20000 indices=640000 pattern=random lens=uniform mode=mean
+CPU   median:     26.499 ms
+Naive median:     10.059 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.480 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 20.96x | warp vs CPU: 55.22x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: synthetic | table 2.56 GB | 620113 distinct rows used
+Config: tag=10M_d64 V=10000000 D=64 B=20000 indices=640000 pattern=random lens=uniform mode=sum
+CPU   median:     34.278 ms
+Naive median:     20.016 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.934 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.43x | warp vs CPU: 36.71x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: synthetic | table 2.56 GB | 620113 distinct rows used
+Config: tag=10M_d64 V=10000000 D=64 B=20000 indices=640000 pattern=random lens=uniform mode=mean
+CPU   median:     38.845 ms
+Naive median:     20.012 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.936 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.38x | warp vs CPU: 41.51x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: synthetic | table 5.12 GB | 620120 distinct rows used
+Config: tag=10M_d128 V=10000000 D=128 B=20000 indices=640000 pattern=random lens=uniform mode=sum
+CPU   median:     55.549 ms
+Naive median:     40.072 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.863 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.51x | warp vs CPU: 29.82x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: synthetic | table 5.12 GB | 620120 distinct rows used
+Config: tag=10M_d128 V=10000000 D=128 B=20000 indices=640000 pattern=random lens=uniform mode=mean
+CPU   median:     66.815 ms
+Naive median:     40.070 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      1.854 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 21.61x | warp vs CPU: 36.03x
+Correctness: PASS
+Finished with 0 failure(s). Now run: python scripts\plot_large.py

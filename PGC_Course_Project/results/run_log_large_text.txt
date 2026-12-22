@@ -1,0 +1,81 @@
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: text | table 1.28 GB | 196139 distinct rows used
+Config: tag=10M_d32 V=10000000 D=32 B=20000 indices=607778 pattern=real lens=real mode=sum
+CPU   median:     12.963 ms
+Naive median:      2.385 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.134 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 17.81x | warp vs CPU: 96.82x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: text | table 1.28 GB | 196139 distinct rows used
+Config: tag=10M_d32 V=10000000 D=32 B=20000 indices=607778 pattern=real lens=real mode=mean
+CPU   median:     13.169 ms
+Naive median:      2.387 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.134 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 17.79x | warp vs CPU: 98.17x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: text | table 2.56 GB | 197125 distinct rows used
+Config: tag=20M_d32 V=20000000 D=32 B=20000 indices=607778 pattern=real lens=real mode=sum
+CPU   median:     18.159 ms
+Naive median:      2.406 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.136 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 17.67x | warp vs CPU: 133.33x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: text | table 2.56 GB | 197125 distinct rows used
+Config: tag=20M_d32 V=20000000 D=32 B=20000 indices=607778 pattern=real lens=real mode=mean
+CPU   median:     15.117 ms
+Naive median:      2.410 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.136 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 17.70x | warp vs CPU: 110.99x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: text | table 5.12 GB | 197612 distinct rows used
+Config: tag=40M_d32 V=40000000 D=32 B=20000 indices=607778 pattern=real lens=real mode=sum
+CPU   median:     14.092 ms
+Naive median:      2.416 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.136 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 17.76x | warp vs CPU: 103.62x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: text | table 5.12 GB | 197612 distinct rows used
+Config: tag=40M_d32 V=40000000 D=32 B=20000 indices=607778 pattern=real lens=real mode=mean
+CPU   median:     17.712 ms
+Naive median:      2.425 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.139 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 17.41x | warp vs CPU: 127.18x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: text | table 2.56 GB | 196139 distinct rows used
+Config: tag=10M_d64 V=10000000 D=64 B=20000 indices=607778 pattern=real lens=real mode=sum
+CPU   median:     25.580 ms
+Naive median:      5.453 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.339 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 16.09x | warp vs CPU: 75.47x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: text | table 2.56 GB | 196139 distinct rows used
+Config: tag=10M_d64 V=10000000 D=64 B=20000 indices=607778 pattern=real lens=real mode=mean
+CPU   median:     22.168 ms
+Naive median:      5.451 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.340 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 16.03x | warp vs CPU: 65.21x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: text | table 5.12 GB | 196139 distinct rows used
+Config: tag=10M_d128 V=10000000 D=128 B=20000 indices=607778 pattern=real lens=real mode=sum
+CPU   median:     37.826 ms
+Naive median:     12.451 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.744 ms  (kernel only)  max_rel_err=0.00e+00
+Speedup warp vs naive: 16.72x | warp vs CPU: 50.81x
+Correctness: PASS
+GPU: NVIDIA GeForce RTX 4050 Laptop GPU | VRAM: 6140 MB
+Dataset: text | table 5.12 GB | 196139 distinct rows used
+Config: tag=10M_d128 V=10000000 D=128 B=20000 indices=607778 pattern=real lens=real mode=mean
+CPU   median:     51.971 ms
+Naive median:     12.448 ms  (kernel only)  max_rel_err=0.00e+00
+Warp  median:      0.745 ms  (kernel only)  max_rel_err=3.97e-08
+Speedup warp vs naive: 16.70x | warp vs CPU: 69.72x
+Correctness: PASS
+Finished with 0 failure(s). Now run: python scripts\plot_large.py

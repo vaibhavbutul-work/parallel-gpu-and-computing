@@ -3,3 +3,6 @@
 *.exp
 *.lib
 *.pdb
+# Datasets are too large for GitHub (see scripts/prepare_text.py, prepare_criteo.py)
+data/
+__pycache__/

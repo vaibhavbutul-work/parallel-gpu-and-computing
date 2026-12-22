@@ -12,6 +12,8 @@
 
 This project implements and benchmarks the **Embedding-Bag** operation (`SUM` and `MEAN`) on CPU and GPU using CUDA. It compares a single-threaded C++ CPU reference (`cpu_embedding_bag`), a naive CUDA kernel (`embag_naive`) that assigns one thread per bag, and an optimized CUDA kernel (`embag_warp`) that assigns one warp (32 threads) per bag for coalesced memory access. Across 32 benchmark configurations covering 4 table sizes, 2 index patterns (`random`, `local`), 2 bag-length distributions (`uniform`, `variable`), and 2 reduction modes (`sum`, `mean`), all 32 runs pass correctness checks against the CPU reference. Assigning one warp per bag yields a **14.94x to 23.57x** speedup over the naive CUDA kernel and **18.87x to 98.49x** over the single-threaded CPU baseline, whereas the naive kernel becomes slower than the CPU at the largest size (`0.87x to 0.97x`).
 
+**Update (December 2026):** the project now also runs on a real text dataset (English Wikipedia), on tables of **10 million to 40 million rows**, and has a **live dashboard**. See [Section 18](#18-real-text-dataset-10m-to-40m-row-tables-and-live-dashboard). Sections 3 to 16 describe the original 32-configuration synthetic benchmark.
+
 ---
 
 ## 3. Key Results
@@ -91,17 +93,30 @@ PGC_Course_Project/
 ├── README.md                           # Project documentation, results, analysis, and explanation guide
 ├── src/
 │   └── embedding_bag.cu                # CPU reference, naive CUDA kernel, warp CUDA kernel, and benchmark harness
+├── dashboard/
+│   ├── server.py                       # Local web server that drives the CUDA program
+│   └── index.html                      # Live dashboard page
 ├── scripts/
+│   ├── build.bat                       # Builds embedding_bag.exe (finds Visual Studio itself)
+│   ├── ebag.py                         # Shared text hashing and .bag file format
+│   ├── prepare_text.py                 # Wikipedia text -> data/text.bag
+│   ├── prepare_criteo.py               # Optional: Criteo ads -> data/criteo.bag
+│   ├── show_example.py                 # Words -> rows -> vectors -> one vector, step by step
+│   ├── run_large.ps1                   # 10M to 40M row benchmarks
+│   ├── plot_large.py                   # Graphs for the large-table benchmarks
 │   ├── run_all.ps1                     # Runs all 32 benchmark configurations and writes results/results.csv
 │   └── plot_results.py                 # Generates execution time and speedup bar charts from results.csv
 ├── results/
 │   ├── results.csv                     # Raw benchmark metrics (1 header + 32 data rows)
+│   ├── large_synthetic.csv, large_text.csv   # 10M to 40M row results
+│   ├── run_log_large_*.txt             # Console output of the large-table runs
 │   ├── run_log.txt                     # Full console output from the 32-configuration benchmark run
 │   └── plots/
+│       ├── large_time.png, large_speedup.png   # Large-table graphs
 │       ├── time_comparison.png         # Log-scale execution time comparison chart
 │       └── speedup.png                 # Warp-vs-naive speedup chart
 └── docs/
-    └── screenshots/                    # Verification screenshots (01 through 07)
+    └── screenshots/                    # Verification screenshots (01 through 14)
 ```
 
 ---
@@ -339,3 +354,114 @@ python scripts\plot_results.py
 | `docs/screenshots/07_speedup.png` | Speedup graph screenshot |
 | `.gitignore` | Git ignore rules for build artifacts |
 | `README.md` | This documentation file |
+
+---
+
+## 18. Real Text Dataset, 10M to 40M Row Tables and Live Dashboard
+
+### 18.1 Dataset
+
+| | Wikipedia text |
+| :--- | :--- |
+| Source | [`enwik9`](https://mattmahoney.net/dc/textdata.html): the first 10^9 bytes of an English Wikipedia dump |
+| One bag | One sentence (3 to 128 words) |
+| Indices in a bag | Its words, then its neighbouring word pairs |
+| Size after preparation | 6,643,745 bags and 201,686,917 indices |
+| Bag length | 5 to 255, mean 30.36, median 25 |
+
+Each word or word pair is hashed, and `row = hash % V`, so the same file works for every table size. Different words can share a row (a hash collision). Over the whole dataset, 7.70M rows of the 10M table, 10.41M of the 20M table and 12.31M of the 40M table are used.
+
+**What is real and what is generated:** the row lookups come from real sentences. The embedding values are generated numbers, not trained ones, so the output vectors carry no meaning. The amount and order of memory reads does not depend on the values.
+
+`scripts/prepare_criteo.py` can also prepare the Criteo display-ads dataset. **No Criteo results are reported here**: the dataset must be downloaded separately after accepting its terms.
+
+### 18.2 Results
+
+Each run uses 20,000 bags, spread evenly over the dataset. GPU times are kernel only (median of 20 runs after 3 warm-ups). CPU times are the median of 15 runs after 5 warm-ups. The table shows `sum`; all 20 runs (`sum` and `mean`) are in `results/large_*.csv`.
+
+| Dataset | `V x D` | Table | CPU (ms) | Naive (ms) | Warp (ms) | Warp vs. Naive | Warp vs. CPU |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Synthetic | 10M x 32 | 1.28 GB | 22.84 | 9.98 | 0.478 | 20.88x | 47.8x |
+| Synthetic | 20M x 32 | 2.56 GB | 22.14 | 10.01 | 0.478 | 20.93x | 46.3x |
+| Synthetic | 40M x 32 | 5.12 GB | 24.48 | 10.05 | 0.482 | 20.84x | 50.8x |
+| Synthetic | 10M x 64 | 2.56 GB | 34.28 | 20.02 | 0.934 | 21.43x | 36.7x |
+| Synthetic | 10M x 128 | 5.12 GB | 55.55 | 40.07 | 1.863 | 21.51x | 29.8x |
+| Wikipedia text | 10M x 32 | 1.28 GB | 12.96 | 2.38 | 0.134 | 17.81x | 96.8x |
+| Wikipedia text | 20M x 32 | 2.56 GB | 18.16 | 2.41 | 0.136 | 17.67x | 133.3x |
+| Wikipedia text | 40M x 32 | 5.12 GB | 14.09 | 2.42 | 0.136 | 17.76x | 103.6x |
+| Wikipedia text | 10M x 64 | 2.56 GB | 25.58 | 5.45 | 0.339 | 16.09x | 75.5x |
+| Wikipedia text | 10M x 128 | 5.12 GB | 37.83 | 12.45 | 0.744 | 16.73x | 50.8x |
+
+![Time on 10M to 40M row tables](results/plots/large_time.png)
+
+![Warp speedup on 10M to 40M row tables](results/plots/large_speedup.png)
+
+- **Correctness:** 20 / 20 runs `PASS`. The largest relative error is `3.974e-08`.
+- **Warp vs. naive:** `20.81x to 21.61x` on synthetic bags and `16.03x to 17.81x` on Wikipedia text.
+- **More rows did not slow the GPU down.** From 10M to 40M rows at `D = 32`, the GPU times stay almost the same, because the number of lookups is the same. One run touches at most about 635,000 different rows, not the whole table.
+- **A larger dimension does cost time,** because every lookup reads more floats.
+- **Real text is faster than random rows.** The text run makes 607,778 lookups but only 196,139 different rows, because common words repeat. The synthetic run makes 640,000 lookups to 619,932 different rows. *Hypothesis:* repeated rows are often still in the GPU cache, which helps both kernels. Cache hit rates were not measured.
+- **CPU times are less steady than GPU times,** so warp vs. naive is the more reliable comparison.
+- **Limit:** the 5.12 GB tables nearly fill the 6 GB GPU. 40M rows at `D = 32` is close to the largest `float32` table this GPU can hold.
+
+### 18.3 How to Run
+
+```cmd
+scripts\build.bat
+```
+
+Download `https://mattmahoney.net/dc/enwik9.zip` (about 323 MB) to `data\raw\enwik9.zip`, then:
+
+```cmd
+python scripts\prepare_text.py
+powershell -ExecutionPolicy Bypass -File scripts\run_large.ps1
+python scripts\plot_large.py
+```
+
+The `data` folder is not on GitHub because it is too large.
+
+### 18.4 Live Dashboard
+
+```cmd
+python dashboard\server.py
+```
+
+Then open <http://localhost:8000>. It needs Python with `numpy`, works offline, and only accepts connections from the same computer. Without `data\text.bag` it still runs with synthetic bags.
+
+![Live dashboard](docs/screenshots/08_live_dashboard.jpg)
+
+- Type any text. It becomes bag 0, and the other bags come from the chosen dataset.
+- CPU, naive and warp run on the same bags. The time graph, speedup bars and PASS/FAIL check update after every run.
+- The table size, number of bags and sum/mean can be changed while it runs.
+- **Measured live:** all times, speedups, errors, output values and GPU meters. Each live GPU time is the median of 5 runs and each live CPU time is the median of 3, so they vary more than the results above. For small bag counts the kernels take only microseconds and vary the most.
+- **Slowed-down illustrations:** the lookup and memory access pictures. They use the real row numbers of the current bags.
+- **GPU warm-up:** before each measurement the GPU is kept busy for 0.2 s. Without this, the laptop GPU dropped to a power-saving clock between short runs and warp vs. naive fell from about 18x to 7x.
+- **Plug in the charger for a demo.** The dashboard shows a warning on battery.
+- For speed, live mode keeps 1 million sentences from across the dataset in memory and picks its bags from those.
+- With only 1 bag, the CPU is faster than both GPU kernels: there is too little work to fill the GPU.
+
+### 18.5 Worked Example: Words to One Vector
+
+```cmd
+python scripts\show_example.py "the river flows into the sea" mean
+```
+
+![Words converted to vectors and combined](docs/screenshots/11_word_to_vector.png)
+
+1. **Words to row numbers:** the 6 words and 5 neighbouring word pairs are hashed to 11 row numbers. "the" appears twice and gets row `1183078` both times.
+2. **Rows to vectors:** each row number selects one vector of 32 values from the 10M-row table. The first 6 values are shown, read back from GPU memory.
+3. **Vectors to one vector:** the Embedding-Bag averages the 11 vectors into one. For the first value, the sum of the 11 numbers divided by 11 is `0.5380`.
+
+The same calculation in NumPy matches the CUDA warp kernel to within `4.8e-07`. The table values are generated, not trained, so the numbers carry no word meaning.
+
+### 18.6 Screenshots
+
+These are separate runs from the saved benchmark in Section 18.2, so the times differ slightly.
+
+| Screenshot | Description |
+| :--- | :--- |
+| ![Build](docs/screenshots/09_terminal_build.png) | GPU details, `nvcc` version and build |
+| ![Dataset preparation](docs/screenshots/10_terminal_prepare_text.png) | Wikipedia text converted to 6.6 million bags |
+| ![Wikipedia runs](docs/screenshots/12_terminal_wikipedia_runs.png) | Wikipedia text on 10M x 32, 40M x 32 and 10M x 128 tables |
+| ![Synthetic runs](docs/screenshots/13_terminal_synthetic_runs.png) | Synthetic bags on the same three tables |
+| ![Dashboard results](docs/screenshots/14_dashboard_results.jpg) | Dashboard: correctness check, output vector and run history |
