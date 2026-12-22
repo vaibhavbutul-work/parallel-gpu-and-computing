@@ -102,21 +102,24 @@ PGC_Course_Project/
 │   ├── prepare_text.py                 # Wikipedia text -> data/text.bag
 │   ├── prepare_criteo.py               # Optional: Criteo ads -> data/criteo.bag
 │   ├── show_example.py                 # Words -> rows -> vectors -> one vector, step by step
+│   ├── compare.py                      # Compares CPU, naive and warp on five parameters
 │   ├── run_large.ps1                   # 10M to 40M row benchmarks
 │   ├── plot_large.py                   # Graphs for the large-table benchmarks
 │   ├── run_all.ps1                     # Runs all 32 benchmark configurations and writes results/results.csv
 │   └── plot_results.py                 # Generates execution time and speedup bar charts from results.csv
 ├── results/
 │   ├── results.csv                     # Raw benchmark metrics (1 header + 32 data rows)
+│   ├── compare.csv                     # Five-parameter comparison measurements
 │   ├── large_synthetic.csv, large_text.csv   # 10M to 40M row results
 │   ├── run_log_large_*.txt             # Console output of the large-table runs
 │   ├── run_log.txt                     # Full console output from the 32-configuration benchmark run
 │   └── plots/
+│       ├── compare_1..5_*.png, compare_all.png   # Five-parameter graphs (16:9, for slides)
 │       ├── large_time.png, large_speedup.png   # Large-table graphs
 │       ├── time_comparison.png         # Log-scale execution time comparison chart
 │       └── speedup.png                 # Warp-vs-naive speedup chart
 └── docs/
-    └── screenshots/                    # Verification screenshots (01 through 14)
+    └── screenshots/                    # Verification screenshots (01 through 16)
 ```
 
 ---
@@ -304,7 +307,7 @@ python scripts\plot_results.py
 
 - Add a multi-threaded OpenMP CPU baseline for a fairer CPU-vs-GPU comparison.
 - Profile `embag_naive` and `embag_warp` with NVIDIA Nsight Compute (`ncu`) to measure achieved DRAM bandwidth, L2 cache hit rates, and warp stall reasons.
-- Measure end-to-end latency including host-to-device and device-to-host transfers.
+- Reduce the copy time measured in Section 18.7, for example with pinned host memory.
 - Test vectorized loads (`float4`) and half-precision (`fp16` / `bf16`) embedding tables.
 
 ---
@@ -401,7 +404,7 @@ Each run uses 20,000 bags, spread evenly over the dataset. GPU times are kernel 
 - **More rows did not slow the GPU down.** From 10M to 40M rows at `D = 32`, the GPU times stay almost the same, because the number of lookups is the same. One run touches at most about 635,000 different rows, not the whole table.
 - **A larger dimension does cost time,** because every lookup reads more floats.
 - **Real text is faster than random rows.** The text run makes 607,778 lookups but only 196,139 different rows, because common words repeat. The synthetic run makes 640,000 lookups to 619,932 different rows. *Hypothesis:* repeated rows are often still in the GPU cache, which helps both kernels. Cache hit rates were not measured.
-- **CPU times are less steady than GPU times,** so warp vs. naive is the more reliable comparison.
+- **CPU times are less steady than GPU times,** so warp vs. naive is the more reliable comparison. This laptop has fast and slow CPU cores and changes its CPU speed: the same 10M x 32 text run took about 12 ms at best and about 21 ms at other times on a fast core. The program now keeps the CPU version on the fast cores.
 - **Limit:** the 5.12 GB tables nearly fill the 6 GB GPU. 40M rows at `D = 32` is close to the largest `float32` table this GPU can hold.
 
 ### 18.3 How to Run
@@ -464,4 +467,46 @@ These are separate runs from the saved benchmark in Section 18.2, so the times d
 | ![Dataset preparation](docs/screenshots/10_terminal_prepare_text.png) | Wikipedia text converted to 6.6 million bags |
 | ![Wikipedia runs](docs/screenshots/12_terminal_wikipedia_runs.png) | Wikipedia text on 10M x 32, 40M x 32 and 10M x 128 tables |
 | ![Synthetic runs](docs/screenshots/13_terminal_synthetic_runs.png) | Synthetic bags on the same three tables |
+| ![Comparison run](docs/screenshots/16_terminal_comparison.png) | Five-parameter comparison (Section 18.7) |
 | ![Dashboard results](docs/screenshots/14_dashboard_results.jpg) | Dashboard: correctness check, output vector and run history |
+
+### 18.7 CPU vs. Naive vs. Warp on Five Parameters
+
+```cmd
+python scripts\compare.py
+```
+
+The dashboard's **Run comparison** button runs the same steps live, with fewer repetitions. Setup: 10M x 32 table, Wikipedia text, `mean`, 20,000 bags unless stated.
+
+| Parameter | CPU | Naive | Warp |
+| :--- | :---: | :---: | :---: |
+| 1. Execution time (ms) | 12.5 | 2.40 | 0.148 |
+| 2. Speedup vs. CPU | 1.00x | 5.20x | 84.0x |
+| 3. Irregular access: scattered / nearby time | 0.92x | 1.05x | 1.06x |
+| 4. End-to-end time (ms) | 12.5 | 3.22 | 0.792 |
+| 5. Scalability: 1 bag (ms) | 0.0006 | 0.0417 | 0.0082 |
+| 5. Scalability: 100,000 bags (ms) | 63.2 | 14.9 | 0.732 |
+
+![Five-parameter comparison](results/plots/compare_all.png)
+
+**1 and 2. Execution time and speedup.** Calculation only. Warp is 16.2x faster than naive and 84.0x faster than one CPU thread.
+
+**3. Effect of irregular access.** Both cases use 20,000 generated bags of 32 rows. *Nearby* keeps the rows of a bag within 256 rows of each other; *scattered* takes them from the whole table.
+- Scattering the rows makes naive 5% and warp 6% slower. The CPU ratio was 0.92x in this run and between 0.99x and 1.07x in other runs, so it shows no clear effect.
+- Warp does not remove the cost of scattered rows. Its advantage comes from how the threads read each row.
+- *Hypothesis:* the effect is small because each row is already 32 neighbouring values (128 bytes).
+
+**4. End-to-end time.** Copy the bags to the GPU, calculate, and copy the result back. The CPU has nothing to copy. The embedding table is loaded once and is not included.
+- Warp: 0.290 ms copy in + 0.131 ms calculate + 0.371 ms copy out. **Most of warp's time is copying.**
+- With copying, warp is 4.06x faster than naive and 15.7x faster than the CPU. These are smaller than the calculation-only speedups.
+
+**5. Scalability.** The same comparison from 1 to 100,000 bags.
+- Of the sizes tested, warp beats the CPU from 100 bags, or from 1,000 bags with copying. Naive beats the CPU from 1,000 bags.
+- For fewer bags the CPU is the better choice.
+- GPU times below about 0.05 ms vary between runs, so small bumps in that part of the graph are not meaningful.
+
+Values are medians: 15 CPU and 20 GPU repetitions per step, with 7 rounds for parameter 3 and 3 rounds for the others. All 35 steps `PASS` the correctness check. Each graph is also saved separately as `results/plots/compare_1_time.png` to `compare_5_scalability.png`.
+
+The dashboard screenshot below is a separate run. The CPU was running slower at that time (21.9 ms instead of 12.5 ms, see Section 18.2), so its speedups vs. the CPU are higher. Warp vs. naive is the steadier comparison.
+
+![Comparison in the dashboard](docs/screenshots/15_dashboard_comparison.jpg)

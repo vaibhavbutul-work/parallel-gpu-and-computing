@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import compare  # noqa: E402
 from ebag import text_tokens  # noqa: E402
 
 PORT = int(os.environ.get("PORT", "8000"))
@@ -153,6 +154,18 @@ class Runner(threading.Thread):
     def stop(self):
         self.submit(None)
 
+    def compare(self, cfg):
+        """All five comparison parameters, sent to the page after every step."""
+        steps, rows = compare.plan(cfg["dataset"], 3), []
+        for i, (source, B) in enumerate(steps):
+            if self.cfg is not cfg:            # Stop was pressed
+                hub.send({"ev": "compare_stopped"})
+                return
+            hub.send({"ev": "compare_step", "i": i + 1, "n": len(steps), "source": source, "B": B})
+            r = self.engine.ask(f"measure {cfg['mode']} {source} {B} {WARM_MS} 5 9", "measure")
+            rows.append(r)
+            hub.send({"ev": "compare", "cfg": cfg, "done": i + 1 == len(steps), "data": compare.summarise(rows)})
+
     def run(self):
         while True:
             with self.cv:
@@ -165,6 +178,12 @@ class Runner(threading.Thread):
             try:
                 self.engine.start()
                 self.engine.ensure_table(cfg["V"], cfg["D"])
+                if cfg["compare"]:
+                    self.compare(cfg)
+                    with self.cv:
+                        if self.cfg is cfg:
+                            self.cfg = None
+                    continue
                 self.count += 1
                 tokens = text_tokens(cfg["text"])
                 hub.send({"ev": "begin", "run": self.count, "cfg": cfg,
@@ -212,7 +231,7 @@ def parse_config(d):
     if d["dataset"] != "synthetic" and d["dataset"] not in DATASETS:
         raise ValueError("dataset not prepared")
     return {"V": V, "D": D, "B": B, "mode": d["mode"], "dataset": d["dataset"],
-            "text": str(d.get("text", ""))[:2000], "continuous": bool(d.get("continuous"))}
+            "text": str(d.get("text", ""))[:2000], "continuous": bool(d.get("continuous")), "compare": bool(d.get("compare"))}
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -4,6 +4,8 @@
 // Two ways to run: one benchmark per launch (default), or --serve for the live dashboard.
 // Build: nvcc -O3 -std=c++17 -arch=sm_89 src\embedding_bag.cu -o embedding_bag.exe
 
+#define NOMINMAX
+#include <windows.h>
 #include <cuda_runtime.h>
 #include <algorithm>
 #include <chrono>
@@ -285,6 +287,8 @@ void launch_warp(const float* E, int D, const int* idx, const int* off, int B, i
 //   load <V> <D>
 //   row <r>              (prints one embedding vector, read back from GPU memory)
 //   run <sum|mean> <dataset|synthetic> <B> <start> <warmup_ms> <reps> <n> <hash1> ... <hashn>
+//   measure <sum|mean> <dataset|synthetic|near|scattered> <B> <warmup_ms> <cpu_reps> <gpu_reps>
+//       (one step of the comparison: calculation time and end-to-end time with copying)
 // The n hashes are the user's own input and become bag 0; the other bags come from the dataset.
 void emit(const std::string& s) { fputs(s.c_str(), stdout); fputc('\n', stdout); fflush(stdout); }
 
@@ -296,6 +300,39 @@ std::string json_floats(const float* p, int n) {
     return o.str();
 }
 
+double ms_since(std::chrono::high_resolution_clock::time_point t) {
+    return std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - t).count();
+}
+
+double median(std::vector<double> t) {
+    std::nth_element(t.begin(), t.begin() + t.size() / 2, t.end());
+    return t[t.size() / 2];
+}
+
+// End-to-end GPU time as the host sees it: copy the bags in, calculate, copy the result out.
+// The embedding table is already on the GPU: it is loaded once, not for every batch.
+struct EndToEnd { double in, calc, out, total; };
+
+template <class F>
+EndToEnd end_to_end(F launch, const std::vector<int>& idx, const std::vector<int>& off, int* dIdx, int* dOff,
+                    const float* dOut, std::vector<float>& out, int reps) {
+    std::vector<double> a, b, c, t;
+    for (int i = -3; i < reps; ++i) {      // 3 warm-ups
+        auto t0 = std::chrono::high_resolution_clock::now();
+        CUDA_CHECK(cudaMemcpy(dIdx, idx.data(), idx.size() * sizeof(int), cudaMemcpyHostToDevice));
+        CUDA_CHECK(cudaMemcpy(dOff, off.data(), off.size() * sizeof(int), cudaMemcpyHostToDevice));
+        CUDA_CHECK(cudaDeviceSynchronize());
+        double x = ms_since(t0);
+        launch();
+        CUDA_CHECK(cudaDeviceSynchronize());
+        double y = ms_since(t0);
+        CUDA_CHECK(cudaMemcpy(out.data(), dOut, out.size() * sizeof(float), cudaMemcpyDeviceToHost));
+        double z = ms_since(t0);
+        if (i >= 0) { a.push_back(x); b.push_back(y - x); c.push_back(z - y); t.push_back(z); }
+    }
+    return {median(a), median(b), median(c), median(t)};
+}
+
 int serve() {
     cudaDeviceProp prop;
     CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
@@ -304,6 +341,24 @@ int serve() {
     float* dE = nullptr;
     int V = 0, D = 0;
     emit(std::string("{\"ev\":\"ready\",\"gpu\":\"") + prop.name + "\"}");
+
+    // Append `count` bags. "near": the rows of a bag lie within 256 rows of each other.
+    // "scattered" and "synthetic": anywhere in the table. All three use 32 rows per bag.
+    auto add_bags = [&](const std::string& ds, int count, int64_t start, std::vector<int>& idx, std::vector<int>& off) {
+        if (ds == "synthetic" || ds == "near" || ds == "scattered") {
+            for (int b = 0; b < count; ++b) {
+                uint64_t key = (uint64_t)(start + b) * 32, centre = mix64(~key) % (uint64_t)V;
+                for (int i = 0; i < 32; ++i)
+                    idx.push_back((int)(ds == "near" ? (centre + mix64(key + i) % 256) % V : mix64(key + i) % V));
+                off.push_back((int)idx.size());
+            }
+            return;
+        }
+        BagFile* bf = nullptr;
+        for (auto& x : files) if (x.first == ds) bf = x.second.get();
+        if (!bf) throw std::runtime_error("dataset not prepared: " + ds);
+        if (count > 0) bf->sample(count, start, V, idx, off);
+    };
 
     std::string line;
     while (std::getline(std::cin, line)) {
@@ -362,18 +417,7 @@ int serve() {
                     off.push_back(n);
                     --rest;
                 }
-                if (ds == "synthetic") {
-                    for (int b = 0; b < rest; ++b) {
-                        for (int i = 0; i < 32; ++i)
-                            idx.push_back((int)(mix64((uint64_t)(start + b) * 32 + i) % (uint64_t)V));
-                        off.push_back((int)idx.size());
-                    }
-                } else {
-                    BagFile* bf = nullptr;
-                    for (auto& x : files) if (x.first == ds) bf = x.second.get();
-                    if (!bf) throw std::runtime_error("dataset not prepared: " + ds);
-                    if (rest > 0) bf->sample(rest, start, V, idx, off);
-                }
+                add_bags(ds, rest, start, idx, off);
 
                 int total = (int)idx.size(), lo = total, hi = 0;
                 for (int b = 0; b < B; ++b) {
@@ -431,6 +475,56 @@ int serve() {
                   << ",\"pass\":" << ((en < 1e-4 && ew < 1e-4) ? "true" : "false")
                   << ",\"output\":" << json_floats(gw.data(), std::min(D, 128)) << "}";
                 emit(r.str());
+            } else if (cmd == "measure") {
+                std::string mname, ds;
+                int B = 0, warm = 0, cr = 0, gr = 0;
+                if (!(in >> mname >> ds >> B >> warm >> cr >> gr) || B < 1 || B > 1000000 || warm < 0 || cr < 1 || gr < 1)
+                    throw std::runtime_error("bad measure command");
+                if (!dE) throw std::runtime_error("no table loaded");
+                int mode = (mname == "mean") ? 1 : 0;
+                std::vector<int> idx, off{0};
+                add_bags(ds, B, 0, idx, off);
+                size_t nOut = (size_t)B * D;
+                std::vector<float> ref(nOut), gn(nOut), gw(nOut);
+
+                // CPU: a tiny job is repeated inside each sample so that the clock can resolve it.
+                auto cpu_once = [&] { cpu_embedding_bag(E.p.get(), D, idx.data(), off.data(), B, mode, ref.data()); };
+                cpu_once();
+                auto c0 = std::chrono::high_resolution_clock::now();
+                cpu_once();
+                int inner = (int)std::min(1000.0, std::max(1.0, 0.5 / std::max(ms_since(c0), 1e-4)));
+                double cpu = cpu_median_ms([&] { for (int i = 0; i < inner; ++i) cpu_once(); }, cr) / inner;
+
+                float* dOut; int *dIdx, *dOff;
+                CUDA_CHECK(cudaMalloc(&dOut, nOut * sizeof(float)));
+                CUDA_CHECK(cudaMalloc(&dIdx, std::max<size_t>(idx.size(), 1) * sizeof(int)));
+                CUDA_CHECK(cudaMalloc(&dOff, off.size() * sizeof(int)));
+                CUDA_CHECK(cudaMemcpy(dIdx, idx.data(), idx.size() * sizeof(int), cudaMemcpyHostToDevice));
+                CUDA_CHECK(cudaMemcpy(dOff, off.data(), off.size() * sizeof(int), cudaMemcpyHostToDevice));
+                auto naive = [&] { launch_naive(dE, D, dIdx, dOff, B, mode, dOut); };
+                auto warp  = [&] { launch_warp(dE, D, dIdx, dOff, B, mode, dOut); };
+                auto w0 = std::chrono::high_resolution_clock::now();   // raise the GPU clock first
+                while (ms_since(w0) < warm) { naive(); CUDA_CHECK(cudaDeviceSynchronize()); }
+
+                float nv = gpu_median_ms(naive, 3, gr);
+                EndToEnd en = end_to_end(naive, idx, off, dIdx, dOff, dOut, gn, gr);
+                CUDA_CHECK(cudaMemset(dOut, 0xFF, nOut * sizeof(float)));
+                float wp = gpu_median_ms(warp, 3, gr);
+                EndToEnd ew = end_to_end(warp, idx, off, dIdx, dOff, dOut, gw, gr);
+                cudaFree(dOut); cudaFree(dIdx); cudaFree(dOff);
+
+                double rn = max_rel_err(ref, gn), rw = max_rel_err(ref, gw);
+                auto part = [](const char* n, const EndToEnd& e) {
+                    std::ostringstream q;
+                    q << ",\"" << n << "_in\":" << e.in << ",\"" << n << "_calc\":" << e.calc << ",\"" << n
+                      << "_out\":" << e.out << ",\"" << n << "_e2e\":" << e.total;
+                    return q.str();
+                };
+                o << "{\"ev\":\"measure\",\"source\":\"" << ds << "\",\"B\":" << B << ",\"indices\":" << idx.size()
+                  << ",\"cpu_ms\":" << cpu << ",\"naive_ms\":" << nv << ",\"warp_ms\":" << wp
+                  << part("naive", en) << part("warp", ew) << ",\"err_naive\":" << rn << ",\"err_warp\":" << rw
+                  << ",\"pass\":" << ((rn < 1e-4 && rw < 1e-4) ? "true" : "false") << "}";
+                emit(o.str());
             } else if (cmd == "row") {
                 int64_t row = -1;
                 if (!dE || !(in >> row) || row < 0 || row >= V) throw std::runtime_error("bad row");
@@ -451,8 +545,30 @@ int serve() {
     return 0;
 }
 
+// Hybrid CPUs have fast and slow cores. On a slow core the CPU version takes over twice as long,
+// so keep this thread on the fast ones. On a CPU with equal cores this changes nothing.
+void use_fast_cores() {
+    ULONG bytes = 0;
+    GetSystemCpuSetInformation(nullptr, 0, &bytes, GetCurrentProcess(), 0);
+    std::vector<char> buf(bytes);
+    auto* first = reinterpret_cast<SYSTEM_CPU_SET_INFORMATION*>(buf.data());
+    if (!bytes || !GetSystemCpuSetInformation(first, bytes, &bytes, GetCurrentProcess(), 0)) return;
+    int best = -1;
+    DWORD_PTR mask = 0;
+    for (ULONG at = 0; at < bytes;) {
+        auto* c = reinterpret_cast<SYSTEM_CPU_SET_INFORMATION*>(buf.data() + at);
+        if (c->Type == CpuSetInformation && c->CpuSet.Group == 0) {
+            if (c->CpuSet.EfficiencyClass > best) { best = c->CpuSet.EfficiencyClass; mask = 0; }
+            if (c->CpuSet.EfficiencyClass == best) mask |= (DWORD_PTR)1 << c->CpuSet.LogicalProcessorIndex;
+        }
+        at += c->Size;
+    }
+    if (mask) SetThreadAffinityMask(GetCurrentThread(), mask);
+}
+
 // ---------------- Main ----------------
 int main(int argc, char** argv) {
+    use_fast_cores();
     if (argc == 2 && std::string(argv[1]) == "--serve") return serve();
     Config c;
     for (int i = 1; i < argc; ++i) {
